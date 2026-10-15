@@ -26,7 +26,7 @@ in {
       ui = {
         default-command = "status";
         pager = "less -FRX";
-        diff-formatter = ["difft" "--color=always" "$left" "$right"];
+        diff-formatter = ["difft" "--color=always" "--width=$width" "$left" "$right"];
         editor = "hx";
       };
 
@@ -38,6 +38,14 @@ in {
 
       revset-aliases = {
         "closest_pushable(to)" = "heads(::to & mutable() & ~description(exact:\"\") & (~empty() | merges()))";
+      };
+
+      templates = {
+        git_push_bookmark = ''"polteanu/" ++ change_id.short()'';
+      };
+
+      remotes.origin = {
+        auto-track-bookmarks = "polteanu/*";
       };
 
       template-aliases = {

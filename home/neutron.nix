@@ -1,20 +1,11 @@
-{pkgs, ...}: let
-  helm-with-plugins = (pkgs.wrapHelm pkgs.kubernetes-helm {
-    plugins = [
-      pkgs.kubernetes-helmPlugins.helm-diff
-    ];
-  });
-
-  helmfile-with-plugins = pkgs.helmfile-wrapped.override {
-    inherit (helm-with-plugins) pluginsDir;
-  };
-in {
+{pkgs, ...}: {
   home.username = "paul";
   home.homeDirectory = "/home/paul";
 
   imports = [
     ./modules/desktop
     ./modules/k9s
+    ./modules/k8s.nix
 
     ./modules/cli.nix
     ./modules/git.nix
@@ -25,7 +16,6 @@ in {
     ./modules/wezterm.nix
     ./modules/ghostty.nix
 
-    ./modules/helix.nix
     ./modules/vscode.nix
   ];
 
@@ -36,14 +26,6 @@ in {
   modules.wezterm.default_prog = "fish";
 
   modules.desktop.enable = true;
-
-  # TODO: Configure through home manager
-  programs.neovim.enable = true;
-  programs.neovim.withRuby = false;
-  programs.neovim.withPython3 = false;
-
-  programs.ruff.enable = true;
-  programs.ruff.settings = {};
 
   programs.command-not-found.enable = false;
   # programs.nix-index = {
@@ -63,11 +45,6 @@ in {
     # awscli2 # TODO: Configure through home manager
     oci-cli
 
-    kubectl
-    kubectx
-    helm-with-plugins
-    helmfile-with-plugins
-
     flyctl
     pulumi-bin
     dive
@@ -76,19 +53,14 @@ in {
 
     # Rust dev stuff
     rustup
-    taplo
 
     # Python dev stuff
     pyright
     black
 
     # JS dev stuff
-    nodePackages.typescript-language-server
-    nodePackages.prettier
-
-    # Nix dev stuff
-    nil
-    alejandra
+    typescript-language-server
+    prettier
 
     yaml-language-server
     yamlfmt
@@ -112,7 +84,6 @@ in {
   '';
 
   home.sessionVariables = {
-    EDITOR = "hx";
     PKG_CONFIG_PATH = "${pkgs.openssl.dev}/lib/pkgconfig";
   };
 }

@@ -5,14 +5,29 @@
     ./helix.nix
   ];
 
-  programs.direnv.enable = true;
-  programs.direnv.nix-direnv.enable = true;
+  programs.direnv = {
+    enable = true;
+    nix-direnv.enable = true;
+    config.global.load_dotenv = true;
+  };
+
+  # TODO: Configure through home manager
+  programs.neovim = {
+    enable = true;
+    withRuby = false;
+    withPython3 = false;
+  };
+
+  programs.ruff = {
+    enable = true;
+    settings = {};
+  };
 
   # TODO: Figure out theming
   programs.fish.enable = true;
 
   programs.bat.enable = true;
-  programs.bat.config.theme = "TwoDark"; 
+  programs.bat.config.theme = "TwoDark";
 
   programs.eza.enable = true;
   programs.fd.enable = true;
@@ -49,10 +64,17 @@
 
   home.packages = [
     (pkgs.python3Packages.callPackage ../../packages/shyaml.nix {})
-    (pkgs.callPackage ../../packages/flamegraph.nix {})
+    pkgs.flamegraph
     (pkgs.callPackage ../../packages/trim-generations {})
 
     pkgs.procs
     pkgs.dust
+    pkgs.nil
+    pkgs.alejandra
+    pkgs.taplo
   ];
+
+  home.sessionVariables = {
+    EDITOR = "hx";
+  };
 }

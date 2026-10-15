@@ -5,10 +5,6 @@
 }: {
   programs.starship.enable = true;
 
-  home.packages = [
-    pkgs.jj-starship
-  ];
-
   programs.starship.settings = {
     aws.format = "\\[[\$symbol(\$profile)(\(\$region\))(\\[\$duration\\])](\$style)\\]";
     bun.format = "";
@@ -79,12 +75,10 @@
 
     git_branch = {
       format = "\\[[\$symbol\$branch](\$style)\\]";
-      disabled = true;
     };
 
     git_status = {
       format = "([\\[\$all_status\$ahead_behind\\]](\$style))";
-      disabled = true;
     };
 
     git_state = {
@@ -97,10 +91,8 @@
       disabled = true;
     };
 
-    custom.jj = {
-      when = "jj-starship detect";
-      shell = ["jj-starship" "--no-symbol" "--no-jj-prefix" "--no-git-prefix"];
-      format = "$output ";
+    vcs = {
+      order = ["jj" "git" "hg" "pijul" "fossil"];
     };
   };
 }

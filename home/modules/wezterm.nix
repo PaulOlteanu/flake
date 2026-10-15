@@ -1,8 +1,6 @@
 {
   config,
-  inputs,
   lib,
-  pkgs,
   ...
 }: let
   cfg = config.modules.wezterm;
@@ -24,7 +22,6 @@ in {
 
   config = lib.mkIf cfg.enable {
     programs.wezterm.enable = true;
-    programs.wezterm.package = inputs.wezterm.packages.${pkgs.system}.default;
 
     programs.wezterm.extraConfig = ''
       local wezterm = require 'wezterm'

@@ -73,6 +73,12 @@
   programs.helix.languages = {
     language = [
       {
+        name = "rust";
+        # language-servers = ["rust-analyzer"];
+        language-servers = ["rust-glancer"];
+      }
+
+      {
         name = "python";
         auto-format = true;
         language-servers = ["pyright" "ruff"];
@@ -118,8 +124,18 @@
     ];
 
     language-server = {
-      rust-analyzer.timeout = 120;
-      rust-analyzer.config.check.command = "clippy";
+      # rust-analyzer.timeout = 120;
+      # rust-analyzer.config.check.command = "clippy";
+
+      rust-glancer = {
+        command = "rust-glancer";
+        args = ["lsp"];
+        timeout = 120;
+        config.diagnostics = {
+          command = "clippy";
+          onSave = true;
+        };
+      };
 
       pyright.config.python.analysis.typeCheckingMode = "basic";
 

@@ -4,24 +4,13 @@
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixpkgs-unstable";
 
-    rust-overlay = {
-      url = "github:oxalica/rust-overlay";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     home-manager = {
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    wezterm = {
-      url = "github:wez/wezterm/c7f4b08?dir=nix";
-      inputs.nixpkgs.follows = "nixpkgs";
-      inputs.rust-overlay.follows = "rust-overlay";
-    };
-
     helix = {
-      url = "github:helix-editor/helix/f518026e3c850f444fdce649580eba340eef11b5";
+      url = "github:helix-editor/helix/86d7b61520e4bbc58d1d794dae8708e544969642";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -30,9 +19,8 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    jj-starship = {
-      url = "github:dmmulroy/jj-starship";
-      inputs.nixpkgs.follows = "nixpkgs";
+    atuin = {
+      url = "github:atuinsh/atuin/v18.28.0";
     };
   };
 
@@ -40,114 +28,75 @@
     nixpkgs,
     home-manager,
     niri-flake,
-    jj-starship,
+    atuin,
     ...
   } @ inputs: let
     overlays = [
-      (_: prev: {wezterm = inputs.wezterm.packages.${prev.system}.wezterm;})
-      (_: prev: {helix = inputs.helix.packages.${prev.system}.helix;})
-      jj-starship.overlays.default
+      (_: prev: {helix = inputs.helix.packages.${prev.stdenv.hostPlatform.system}.helix;})
+      atuin.overlays.default
     ];
+
+    mkHome = {
+      system,
+      modules,
+    }:
+      home-manager.lib.homeManagerConfiguration {
+        pkgs = import nixpkgs {
+          inherit system overlays;
+          config.allowUnfree = true;
+        };
+
+        modules =
+          [
+            ./home/common.nix
+          ]
+          ++ modules;
+
+        extraSpecialArgs = {
+          inherit inputs;
+        };
+      };
   in {
+    formatter = nixpkgs.lib.genAttrs ["x86_64-linux" "aarch64-darwin"] (
+      system: nixpkgs.legacyPackages.${system}.alejandra
+    );
+
     homeConfigurations = {
-      "paul@neutron" = let
+      "paul@neutron" = mkHome {
         system = "x86_64-linux";
-        pkgs = nixpkgs.legacyPackages.${system};
-      in
-        home-manager.lib.homeManagerConfiguration {
-          inherit pkgs;
+        modules = [
+          ./home/neutron.nix
+          niri-flake.homeModules.niri
+        ];
+      };
 
-          modules = [
-            ./home/common.nix
-            ./home/neutron.nix
-            {
-              nixpkgs.overlays = overlays;
-            }
-            niri-flake.homeModules.niri
-          ];
-
-          extraSpecialArgs = {
-            inherit inputs;
-          };
-        };
-
-      "paul@pop-os" = let
+      "paul@pop-os" = mkHome {
         system = "x86_64-linux";
-        pkgs = nixpkgs.legacyPackages.${system};
-      in
-        home-manager.lib.homeManagerConfiguration {
-          inherit pkgs;
+        modules = [
+          ./home/pop-os.nix
+        ];
+      };
 
-          modules = [
-            ./home/common.nix
-            ./home/pop-os.nix
-          ];
-
-          extraSpecialArgs = {
-            inherit inputs;
-          };
-        };
-
-      "paul@antares" = let
+      "paul@antares" = mkHome {
         system = "x86_64-linux";
-        pkgs = nixpkgs.legacyPackages.${system};
-      in
-        home-manager.lib.homeManagerConfiguration {
-          inherit pkgs;
+        modules = [
+          ./home/antares.nix
+        ];
+      };
 
-          modules = [
-            ./home/common.nix
-            ./home/antares.nix
-          ];
-
-          extraSpecialArgs = {
-            inherit inputs;
-          };
-        };
-
-      "paul@macbook" = let
+      "paul@macbook" = mkHome {
         system = "aarch64-darwin";
-        pkgs = nixpkgs.legacyPackages.${system};
-      in
-        home-manager.lib.homeManagerConfiguration {
-          inherit pkgs;
+        modules = [
+          ./home/macbook.nix
+        ];
+      };
 
-          # Specify your home configuration modules here, for example,
-          # the path to your home.nix.
-          modules = [
-            ./home/common.nix
-            ./home/macbook.nix
-            {
-              nixpkgs.overlays = overlays;
-            }
-          ];
-
-          # Optionally use extraSpecialArgs
-          # to pass through arguments to home.nix
-          extraSpecialArgs = {
-            inherit inputs;
-          };
-        };
-
-      "polteanu@polteanu-cloudflare" = let
+      "polteanu@polteanu-cloudflare" = mkHome {
         system = "x86_64-linux";
-        pkgs = nixpkgs.legacyPackages.${system};
-      in
-        home-manager.lib.homeManagerConfiguration {
-          inherit pkgs;
-
-          modules = [
-            ./home/common.nix
-            ./home/cloudflare.nix
-            {
-              nixpkgs.overlays = overlays;
-            }
-          ];
-
-          extraSpecialArgs = {
-            inherit inputs;
-          };
-        };
+        modules = [
+          ./home/cloudflare.nix
+        ];
+      };
     };
 
     nixosConfigurations = {
@@ -156,8 +105,11 @@
         modules = [
           {
             nix.settings = {
-              substituters = ["https://cosmic.cachix.org/"];
-              trusted-public-keys = ["cosmic.cachix.org-1:Dya9IyXD4xdBehWjrkPv6rtxpmMdRel02smYzA85dPE="];
+              substituters = ["https://cosmic.cachix.org/" "https://atuin.cachix.org"];
+              trusted-public-keys = [
+                "cosmic.cachix.org-1:Dya9IyXD4xdBehWjrkPv6rtxpmMdRel02smYzA85dPE="
+                "atuin.cachix.org-1:aNJ8IU+udXIYNtrF+LHH8yIzXqgmva4hVnuHq2REgK0="
+              ];
             };
           }
           niri-flake.nixosModules.niri

@@ -4,7 +4,7 @@
   ...
 }: {
   programs.vscode.enable = true;
-  programs.vscode.extensions = with pkgs.vscode-extensions; [
+  programs.vscode.profiles.default.extensions = with pkgs.vscode-extensions; [
     vscodevim.vim
     # rust-lang.rust-analyzer
     dbaeumer.vscode-eslint

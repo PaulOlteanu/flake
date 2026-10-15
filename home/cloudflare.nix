@@ -1,6 +1,4 @@
 {pkgs, ...}: {
-  nixpkgs.overlays = [(self: super: {utillinux = super.util-linux;})];
-
   home.username = "polteanu";
   home.homeDirectory = "/home/polteanu";
 
@@ -8,7 +6,6 @@
     ./modules/k9s
     ./modules/git.nix
     ./modules/cli.nix
-    ./modules/helix.nix
   ];
 
   modules.git.enable = true;
@@ -22,29 +19,9 @@
     mise activate fish | source
   '';
 
-  # TODO: Configure through home manager
-  programs.neovim.enable = true;
-  programs.neovim.withRuby = false;
-  programs.neovim.withPython3 = false;
-
-  programs.ruff.enable = true;
-  programs.ruff.settings = {};
-
-  programs.direnv.enable = true;
-  programs.direnv.config = {
-    global.load_dotenv = true;
-  };
-
   home.packages = with pkgs; [
-    nil
-    alejandra
-
-    taplo
     yaml-language-server
+    vscode-json-languageserver
     yamlfmt
   ];
-
-  home.sessionVariables = {
-    EDITOR = "hx";
-  };
 }
